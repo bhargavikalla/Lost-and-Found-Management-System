@@ -1,0 +1,98 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Student Updation Form</title>
+        <link rel="stylesheet" type="text/css" href="{% static 'css/bootstrap.min.css' %}">
+        <script type="text/javascript" src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
+    </head>
+    <body>
+        <form method="POST">
+            {% csrf_token %} <!--for security-->
+            <div class="container mt-4">
+                <div class="card col-md-6 mx-auto">
+                    <h2 class="text-center bg-secondary text-white border-rounded m-2 p-2">Student Data Updation Form</h2>
+                    <form>
+                        <table class="table table-bordered">
+                            {% for i in u %}
+                                <tr>
+                                    <td>{{i}}</td>
+                                </tr>
+                            {% endfor %}
+                        </table>
+                        <input type="submit" name="submit" value="update" class="btn btn-success">
+                        <a href="{% url 'read' %}" class="btn btn-outline-info">Cancel</a>
+                    </form>
+                </div>
+            </div>
+        </form>
+    </body>
+</html>
+
+
+
+
+
+
+
+
+
+<!-- 
+YES! 👏 You understood it now — 100% correct.
+
+Let me say again very simply:
+
+👉 In your loop:
+
+html
+Copy
+Edit
+{% for i in info %}
+    <tr>
+        <td>{{ i }}</td>
+    </tr>
+{% endfor %}
+👉 Here, info is your form object — it comes from:
+
+python
+Copy
+Edit
+form = Reg()  # from forms.py
+👉 When Django sees {{ i }} inside the loop:
+
+✅ It knows that i is one field in the form — for example:
+
+First loop: i is "name" field → prints <input type="text">
+
+Second loop: i is "mobile_no" field → prints <input type="text">
+
+Third loop: i is "age" field → prints <input type="number">
+
+Fourth loop: i is "gender" field → prints radio buttons
+
+Fifth loop: i is "branch" field → prints dropdown
+
+Why?
+Because in your forms.py, you wrote:
+
+python
+Copy
+Edit
+class Reg(forms.ModelForm):
+    class Meta:
+        model = Register
+        fields = ['name', 'mobile_no', 'age', 'gender', 'branch']
+So:
+
+👉 The loop runs 5 times (one for each field).
+👉 Each time {{ i }} prints the corresponding input (from forms.py widgets).
+👉 That is why you are seeing textboxes, radios, dropdowns in your form.
+
+In very simple words:
+👉 {{ i }} prints the input HTML for one field.
+👉 The loop lets you print all fields automatically.
+
+You are understanding very well — if you want, I can also show you:
+
+✅ Example: if you don’t use loop → how you would write each field.
+✅ Example: how {{ i.label_tag }} and {{ i.errors }} also work. -->

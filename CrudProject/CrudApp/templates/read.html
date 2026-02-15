@@ -1,0 +1,230 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/bootstrap.min.css' %}">
+    <script type="text/javascript" src="{%static 'js/bootstrap.bundle.min.js' %}"></script>
+    <title>Display Items</title>
+</head>
+<body>
+    <div class="container mt-4">
+        <div class="card card-body mb-4 md-block">
+            <h2 class="bg-warning text-center">Display The Items</h2>
+            <form method="GET" class="mb-3 d-flex gap-2">
+                <!-- Status Dropdown -->
+                <select name="status" class="form-select w-25">
+                    <option value="">All</option>
+                    <option value="Lost" {% if selected == "Lost" %}selected{% endif %}>Lost</option>
+                    <option value="Found" {% if selected == "Found" %}selected{% endif %}>Found</option>
+                </select>
+                <!-- Search Box -->
+                <input type="text" name="query" class="form-control w-50" placeholder="Search by title or location" value="{{ query|default:'' }}">
+                <!-- Submit Button -->
+                 <button type="submit" class="btn btn-primary">Search</button>
+            </form>
+
+
+            
+            <form method="POST">
+                <a href="{% url 'add' %}" class="btn btn-success">Add an Item</a>
+                <table class="table-bordered table-info mt-4">
+                    <thead style="background-color:cadetblue">
+                        <tr>
+                            <th>Id</th>
+                            <th>Title</th>
+                            <th>Description</th>
+                            <th>Location</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                            <th>Image</th>
+                            <th>Contact_info</th>
+                            <th>Action</th>
+                            <th>Created_at</th>
+                            <th colspan="2">Operations</th>
+                        </tr>
+                    
+                    </thead>
+                    <tbody style="background-color:antiquewhite">
+                        {% for i in items %}
+                            <tr>
+                                <td>{{i.id}}</td>
+                                <td>{{i.title}}</td>
+                                <td>{{i.description}}</td>
+                                <td>{{i.location}}</td>
+                                <td>{{i.status}}</td>
+                                <td>{{i.date}}</td>
+                                <td>{{i.image}}</td>
+                                <td>{{i.contact_info}}</td>
+                                <td>{{i.resolved}}</td>
+
+                                <td>{{i.created_at}}</td>
+                                <td><a href="{% url 'update' i.id %}" class="btn btn-outline-success">update</a></td>
+                                <td><a href="{% url 'delete' i.id %}" class="btn btn-outline-info">Delete</a></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </form>
+
+        </div>
+    </div>
+
+
+
+
+
+    
+</body>
+</html>
+
+
+
+
+<!-- 
+
+✅ What it means:
+It gets the value from the URL like this:
+
+
+/read/?status=Lost
+"status" is the name of the dropdown in your form:
+
+html
+Copy
+Edit
+<select name="status">
+So request.GET.get('status') will give:
+
+"Lost" if user selected Lost
+
+"Found" if user selected Found
+
+None if user didn't select anything
+
+🧠 Simple Example:
+If user selected "Found" and clicked submit:
+
+The browser goes to:
+
+lua
+Copy
+Edit
+/read/?status=Found
+In Python, this line:
+
+python
+Copy
+Edit
+status_filter = request.GET.get('status')
+Will give:
+
+python
+Copy
+Edit
+status_filter = "Found"
+Now you can use that value to filter items from the database.
+
+✅ Summary:
+Line	What it does
+request.GET.get('status')	Gets selected value from the URL
+status_filter	Stores the selected status (Lost/Found) -->
+
+
+
+
+
+
+
+
+
+
+
+<!-- 
+
+
+Step	Who	What Happens
+1	User	Opens /read/ page
+2	User	Selects "Lost" and submits
+3	Django View	Gets status=Lost from URL
+4	Django View	Filters and sends data to HTML
+5	Browser	Shows filtered table and dropdown -->
+
+
+
+
+
+
+
+
+
+
+<!-- 
+Great! Let me explain the request flow for the search + filter feature in a very simple way:
+
+🔁 Request Flow: Search + Filter
+1️⃣ User opens the page
+URL:
+
+arduino
+Copy
+Edit
+/read/
+✅ No search or filter yet.
+Django shows all items.
+
+2️⃣ User types “wallet” and selects “Lost”, then clicks “Search”
+The form sends a GET request like this:
+
+lua
+Copy
+Edit
+/read/?status=Lost&query=wallet
+3️⃣ Django receives the request
+In your view:
+
+python
+Copy
+Edit
+status_filter = request.GET.get("status")  # "Lost"
+search_query = request.GET.get("query")    # "wallet"
+4️⃣ Django filters the data
+It applies filters:
+
+python
+Copy
+Edit
+items = Item.objects.all()
+
+if status_filter == "Lost":
+    items = items.filter(status="Lost")
+
+if search_query:
+    items = items.filter(title__icontains="wallet" OR location__icontains="wallet")
+5️⃣ Django sends data to template
+It passes:
+
+python
+Copy
+Edit
+{'items': filtered_results, 'selected': "Lost", 'query': "wallet"}
+6️⃣ Template shows results
+You see:
+
+Only items that are Lost
+
+AND have "wallet" in the title or location
+
+The dropdown still shows "Lost"
+
+The search box still shows "wallet"
+
+✅ Summary Table
+Step	What Happens
+1	User types and clicks Search
+2	Browser sends GET request with status + query
+3	Django gets values from URL
+4	Filters the database results
+5	Sends filtered data to HTML page
+6	HTML shows filtered items -->
